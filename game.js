@@ -24,7 +24,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('sm_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem('sm_' + k); } catch (e) { /* egal */ } }
 };
-const DEF = { level: 1, coins: 0, upLen: 0, upSpeed: 0, upCoin: 0, skin: 0, owned: [0], sound: true, music: true, vibe: true, best: 0 };
+const DEF = { level: 1, coins: 0, upLen: 0, upSpeed: 0, upCoin: 0, skin: 0, owned: [0], sound: true, music: true, vibe: true, best: 0, musVol: 30 };
 const save = Object.assign({}, DEF, store.get('save', {}));
 if (!Array.isArray(save.owned)) save.owned = [0];
 const persist = () => store.set('save', save);
@@ -251,7 +251,7 @@ const MUS = {
     if (!this.on) return;
     this.on = false; this.el.pause();
   },
-  level() { if (this.el) this.el.volume = state === 'play' || state === 'end' ? .55 : .4; },
+  level() { if (this.el) this.el.volume = Math.max(0, Math.min(1, (save.musVol ?? 30) / 100)); },   // Regler im Menü und in der Pause
   sync() { if (save.music && SND.ac && state !== 'pause' && !document.hidden) this.start(); else this.stop(); }
 };
 
@@ -1560,6 +1560,18 @@ $('#skins').addEventListener('click', e => {
 });
 $('#tSound').onclick = () => { save.sound = !save.sound; persist(); refreshMenu(); SND.click(); };
 $('#tMusic').onclick = () => { save.music = !save.music; persist(); refreshMenu(); SND.init(); MUS.sync(); SND.click(); };
+// Musik-Lautstärke: zwei Regler (Menü und Pause), immer gleich eingestellt
+for (const id of ['#volMenu', '#volPause']) {
+  const r = $(id); if (!r) continue;
+  r.value = save.musVol;
+  r.oninput = () => {
+    save.musVol = +r.value; persist();
+    for (const o of ['#volMenu', '#volPause']) { const e = $(o); if (e && e !== r) e.value = r.value; }
+    $('#volMenuTxt').textContent = $('#volPauseTxt').textContent = r.value + ' %';
+    SND.init(); MUS.level();
+  };
+}
+$('#volMenuTxt').textContent = $('#volPauseTxt').textContent = save.musVol + ' %';
 $('#tVibe').onclick = () => { save.vibe = !save.vibe; persist(); refreshMenu(); vib(30); };
 $('#btnPlay').onclick = startGame;
 $('#btnNext').onclick = startGame;

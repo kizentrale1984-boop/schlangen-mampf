@@ -8,7 +8,7 @@ Ein Schlangen-Spiel im Stil von Snake Clash fürs Handy. Ohne Werbung, ohne Trac
 - **Zusammenstoß:** Grüne Zahl = kleiner als du (angreifen), rote Zahl = größer (ausweichen). Von größeren Schlangen prallst du ab. Kleinere kannst du durchbeißen oder ganz fressen.
 - **Ziel:** Nach 90 Sekunden die Nr. 1 sein. Jedes 5. Level ist ein Boss-Level.
 - **Münzen:** Für Upgrades und Skins.
-- **Einstellungen im Menü:** Ton, Musik und Vibration einzeln schaltbar.
+- **Einstellungen im Menü:** Ton, Musik und Vibration einzeln schaltbar. Musik-Lautstärke per Regler (Startwert 30 %), auch im Pause-Menü.
 - **Eigenes Gesicht:** Menü → Gesicht ändern (Foto oder Gesichtspaket). Das Bild bleibt nur im Speicher des Geräts.
 
 ## Sound
@@ -29,7 +29,7 @@ Ein Schlangen-Spiel im Stil von Snake Clash fürs Handy. Ohne Werbung, ohne Trac
 | `icon-192.png`, `icon-512.png` | App-Icon |
 
 ## Aktueller Stand
-Version 2.3 vom 20.12.2026: Neue Hintergrundmusik (ersetzt den Bhangra-Beat), Sprach-Clip beim kompletten Fressen einer Schlange.
+Version 2.4 vom 20.12.2026: Regler für die Musik-Lautstärke (Menü und Pause). Neue Hintergrundmusik (ersetzt den Bhangra-Beat), Sprach-Clip beim kompletten Fressen einer Schlange.
 
 **Grenzen:** Gegner sind Computer, kein Online-Mehrspieler. Spielstand gilt nur für dieses Gerät und diesen Browser.
 
@@ -40,4 +40,5 @@ Version 2.3 vom 20.12.2026: Neue Hintergrundmusik (ersetzt den Bhangra-Beat), Sp
 - [ ] Nur ein Stück abbeißen: kein Clip.
 - [ ] Ton im Menü aus: kein Clip.
 - [ ] Musik läuft nach dem ersten Tippen, Schalter „Musik“ schaltet sie aus und an.
+- [ ] Regler „Musik-Lautstärke“ im Menü und in der Pause ändert die Lautstärke, Wert bleibt nach Neustart.
 - [ ] Pause: Musik stoppt. Weiter: Musik läuft an derselben Stelle weiter.

@@ -118,6 +118,7 @@ h2{font-size:15px;font-weight:900;opacity:.9;margin-bottom:-6px}
 #edCanvas{border-radius:16px;touch-action:none;background:#0d2238}
 .range{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:10px;width:100%;font-weight:800;font-size:14px;text-align:left}
 input[type=range]{width:100%;height:44px;accent-color:#3ddc84}
+.vol{display:block;width:100%;max-width:380px;font-size:14px;font-weight:700;text-align:left;margin:6px 0 0}.vol b{float:right}
 </style>
 
 <section id="menu" class="screen on">
@@ -129,6 +130,7 @@ input[type=range]{width:100%;height:44px;accent-color:#3ddc84}
       <button class="tog" id="tMusic" aria-pressed="true">Musik</button>
       <button class="tog" id="tVibe" aria-pressed="true">Vibration</button>
     </div>
+    <label class="vol">Musik-Lautstärke <b id="volMenuTxt">30 %</b><input type="range" id="volMenu" min="0" max="100" step="5" value="30"></label>
     <h1 class="logo">SCHLANGEN<b>MAMPF</b></h1>
     <div class="hero">
       <canvas id="menuFace" aria-label="Dein Schlangenkopf"></canvas>
@@ -149,6 +151,7 @@ input[type=range]{width:100%;height:44px;accent-color:#3ddc84}
     <h1 class="title">PAUSE</h1>
     <button class="btn play" id="btnResume">WEITER</button>
     <button class="btn r" id="btnQuit">Aufgeben</button>
+    <label class="vol">Musik-Lautstärke <b id="volPauseTxt">30 %</b><input type="range" id="volPause" min="0" max="100" step="5" value="30"></label>
   </div>
 </section>
 
