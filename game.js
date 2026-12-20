@@ -236,111 +236,23 @@ const SND = {
 const vib = p => { if (save.vibe && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { /* egal */ } } };
 document.addEventListener('pointerdown', () => SND.init(), true);
 
-// ---------- Musik: selbst komponierter Bhangra-Beat (Dhol, Tumbi, Bass, Drone) ----------
-// 8 Takte à 16 Schritte, leicht geswingt. Alles wird live erzeugt, es gibt keine Musikdatei.
+// ---------- Musik: "Main Theme (Overture)" von Alexander Nakarada (CC BY 4.0), Datei musik.mp3 ----------
+// Läuft in Dauerschleife. Pause oder App verlassen hält sie an, danach geht es an derselben Stelle weiter.
 const MUS = {
-  on: false, out: null, timer: 0, step: 0, next: 0, loop: 0, drone: null, BPM: 104, SW: .1,
-  DAG: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
-  TIL: [0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1],
-  DAGF: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1],
-  TILF: [1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  CHI: [1, 0, .5, 0, 1, 0, .5, 0, 1, 0, .5, 0, 1, 0, .5, .3],
-  // Melodie (Tumbi): [Schritt im 2-Takt-Abschnitt, Halbtöne über D5, Länge in Schritten]
-  MEL: [
-    [[0, 0, 2], [2, 0, 2], [4, 4, 2], [6, 5, 2], [8, 7, 3], [11, 5, 1], [12, 4, 2], [14, 1, 2], [16, 0, 4], [22, -2, 2], [24, 0, 2], [26, 1, 2], [28, 0, 4]],
-    [[0, 7, 2], [2, 7, 2], [4, 8, 2], [6, 7, 2], [8, 5, 2], [10, 4, 2], [12, 5, 4], [16, 4, 2], [18, 1, 2], [20, 0, 2], [22, -2, 2], [24, 0, 6]],
-    [[0, 12, 2], [2, 12, 2], [4, 10, 2], [6, 8, 2], [8, 7, 4], [12, 8, 2], [14, 7, 2], [16, 5, 2], [18, 4, 2], [20, 5, 2], [22, 4, 2], [24, 1, 2], [26, 0, 6]],
-    [[0, 7, 2], [2, 5, 2], [4, 4, 2], [6, 5, 2], [8, 7, 4], [14, 4, 2], [16, 5, 2], [18, 4, 2], [20, 1, 2], [22, 0, 10]]
-  ],
-  BASS: [[0, 0, 3], [6, 0, 2], [8, -2, 3], [11, 0, 2], [14, 0, 2]],
+  on: false, el: null,
   start() {
-    const a = SND.ac;
-    if (!a || this.on) return;
-    if (!this.out) {
-      this.out = a.createGain(); this.out.gain.value = .0001;
-      const c = a.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 4;
-      this.out.connect(c); c.connect(a.destination);
-    }
-    this.on = true; this.step = 0; this.loop = 0; this.next = a.currentTime + .1;
-    this.startDrone(); this.level();
-    this.timer = setInterval(() => this.tick(), 25);
+    if (this.on) return;
+    if (!this.el) { this.el = new Audio('musik.mp3'); this.el.loop = true; this.el.preload = 'auto'; }
+    this.on = true; this.level();
+    const p = this.el.play();
+    if (p && p.catch) p.catch(() => { this.on = false; });   // Browser erlaubt Ton erst nach dem ersten Tippen
   },
   stop() {
     if (!this.on) return;
-    this.on = false; clearInterval(this.timer);
-    this.out.gain.setTargetAtTime(.0001, SND.ac.currentTime, .06);
-    this.stopDrone();
+    this.on = false; this.el.pause();
   },
-  level() { if (this.on) this.out.gain.setTargetAtTime(state === 'play' || state === 'end' ? .34 : .26, SND.ac.currentTime, .25); },
-  sync() { if (save.music && SND.ac && state !== 'pause' && !document.hidden) this.start(); else this.stop(); },
-  tick() {
-    const a = SND.ac; if (!a || !this.on) return;
-    const spb = 60 / this.BPM / 4;
-    if (this.next < a.currentTime - .3) this.next = a.currentTime + .05;
-    while (this.next < a.currentTime + .14) {
-      this.play(this.step, this.next, spb);
-      this.next += spb * (this.step % 2 ? 1 - this.SW : 1 + this.SW);
-      if (++this.step >= 128) { this.step = 0; this.loop++; }
-    }
-  },
-  play(i, t, spb) {
-    const bar = (i >> 4) & 7, s = i & 15, fill = bar === 3 || bar === 7;
-    if ((fill ? this.DAGF : this.DAG)[s]) this.dagga(t, s % 8 === 0 ? 1 : .75);
-    if ((fill ? this.TILF : this.TIL)[s]) this.tilli(t, fill ? .45 + s / 40 : .55);
-    if (this.CHI[s]) this.chimta(t, this.CHI[s]);
-    for (const [st, n, l] of this.BASS) if (st === s) this.bass(t, 73.42 * Math.pow(2, (bar === 7 && st >= 8 ? n + 3 : n) / 12), l * spb);
-    const sec = bar >> 1, ss = (bar & 1) * 16 + s;
-    if (this.loop % 2 && (sec === 1 || sec === 3)) return; // jede 2. Runde etwas mehr Luft
-    for (const [st, n, l] of this.MEL[sec]) if (st === ss) this.tumbi(t, 587.33 * Math.pow(2, n / 12), Math.min(.5, l * spb * 1.3));
-  },
-  dagga(t, v) { // tiefe Seite der Dhol
-    const a = SND.ac, o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + .16);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .9, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .38);
-    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + .42);
-    this.nz(t, .025, v * .35, 1200, 'lowpass');
-  },
-  tilli(t, v) { // hohe Seite der Dhol (Stock-Schlag)
-    const a = SND.ac, o = a.createOscillator(), g = a.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(420, t + .05);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .35, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .08);
-    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + .1);
-    this.nz(t, .045, v * .5, 2800, 'bandpass');
-  },
-  chimta(t, v) { this.nz(t, .035, v * .16, 7500, 'highpass'); },
-  tumbi(t, f, d) { // gezupfte Saite
-    const a = SND.ac, o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
-    o.type = 'square'; o.frequency.setValueAtTime(f * 1.03, t); o.frequency.exponentialRampToValueAtTime(f, t + .025);
-    lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(700, t + d);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.15, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(lp); lp.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + .02);
-  },
-  bass(t, f, d) {
-    const a = SND.ac, o = a.createOscillator(), g = a.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .01); g.gain.setTargetAtTime(.0001, t + d * .6, d * .25);
-    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + .25);
-  },
-  nz(t, d, v, f, type) {
-    const a = SND.ac, s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
-    s.buffer = SND.noiseBuf(); fl.type = type; fl.frequency.value = f; fl.Q.value = type === 'bandpass' ? 1.4 : .7;
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    s.connect(fl); fl.connect(g); g.connect(this.out); s.start(t, Math.random() * .3); s.stop(t + d + .02);
-  },
-  startDrone() { // leiser Klangteppich wie eine Tanpura
-    const a = SND.ac, g = a.createGain(), lp = a.createBiquadFilter(), lfo = a.createOscillator(), lg = a.createGain();
-    lp.type = 'lowpass'; lp.frequency.value = 650; g.gain.value = .045;
-    lfo.frequency.value = .22; lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
-    const os = [146.83, 220, 293.66].map((f, i) => { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = (i - 1) * 5; o.connect(lp); o.start(); return o; });
-    lp.connect(g); g.connect(this.out);
-    this.drone = { os: os.concat([lfo]) };
-  },
-  stopDrone() {
-    if (!this.drone) return;
-    const t = SND.ac.currentTime + .4;
-    this.drone.os.forEach(o => { try { o.stop(t); } catch (e) { /* egal */ } });
-    this.drone = null;
-  }
+  level() { if (this.el) this.el.volume = state === 'play' || state === 'end' ? .55 : .4; },
+  sync() { if (save.music && SND.ac && state !== 'pause' && !document.hidden) this.start(); else this.stop(); }
 };
 
 // ---------- Gesicht ----------

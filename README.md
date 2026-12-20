@@ -12,7 +12,8 @@ Ein Schlangen-Spiel im Stil von Snake Clash fürs Handy. Ohne Werbung, ohne Trac
 - **Eigenes Gesicht:** Menü → Gesicht ändern (Foto oder Gesichtspaket). Das Bild bleibt nur im Speicher des Geräts.
 
 ## Sound
-- Effekte und Hintergrundmusik (eigener Bhangra-Beat) werden live im Browser erzeugt.
+- Hintergrundmusik: `musik.mp3` – „Main Theme (Overture)“ von Alexander Nakarada, Lizenz CC BY 4.0 (über chosic.com). Läuft in Dauerschleife, hängt am Schalter „Musik“, stoppt bei Pause.
+- Die übrigen Effekte werden live im Browser erzeugt.
 - `vernichtet.wav`: kurzer Sprach-Clip, der kommt, wenn du eine Schlange komplett gefressen hast (auch den Boss). Hängt am Schalter „Ton“.
 
 ## Dateien
@@ -22,12 +23,13 @@ Ein Schlangen-Spiel im Stil von Snake Clash fürs Handy. Ohne Werbung, ohne Trac
 | `game.js` | Das komplette Spiel |
 | `three.min.js`, `three-LICENSE.txt` | 3D-Bibliothek three.js (MIT-Lizenz) |
 | `vernichtet.wav` | Sprach-Clip beim Vernichten |
+| `musik.mp3` | Hintergrundmusik (Alexander Nakarada, CC BY 4.0) |
 | `manifest.webmanifest` | Name und Icon für den Startbildschirm |
 | `sw.js` | Offline-Modus (nur auf GitHub Pages aktiv) |
 | `icon-192.png`, `icon-512.png` | App-Icon |
 
 ## Aktueller Stand
-Version 2.2 vom 20.12.2026: Sprach-Clip beim kompletten Fressen einer Schlange.
+Version 2.3 vom 20.12.2026: Neue Hintergrundmusik (ersetzt den Bhangra-Beat), Sprach-Clip beim kompletten Fressen einer Schlange.
 
 **Grenzen:** Gegner sind Computer, kein Online-Mehrspieler. Spielstand gilt nur für dieses Gerät und diesen Browser.
 
@@ -37,3 +39,5 @@ Version 2.2 vom 20.12.2026: Sprach-Clip beim kompletten Fressen einer Schlange.
 - [ ] Kleinere Schlange ganz fressen: Sprach-Clip ist zu hören.
 - [ ] Nur ein Stück abbeißen: kein Clip.
 - [ ] Ton im Menü aus: kein Clip.
+- [ ] Musik läuft nach dem ersten Tippen, Schalter „Musik“ schaltet sie aus und an.
+- [ ] Pause: Musik stoppt. Weiter: Musik läuft an derselben Stelle weiter.
