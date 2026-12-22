@@ -1255,7 +1255,8 @@ class FaceRig {
     const G = this.g = new THREE.Group(); G.visible = false; scene.add(G); this.heads = heads; this.L = L;
     this.face = new THREE.Mesh(L.relF, L.faceM); this.face.renderOrder = 6;
     this.shield = new THREE.Mesh(L.shieldG, L.shieldM); this.shield.castShadow = true;
-    this.collar = new THREE.Mesh(L.collarG, L.collarM); this.collar.position.set(0, -1.12, .02); this.collar.rotation.x = Math.PI / 2 - .25; this.collar.castShadow = true;
+    this.collar = new THREE.Mesh(L.collarG, L.collarM); this.collar.position.set(0, -1.02, .02); this.collar.scale.set(.86, .86, .75); this.shield.scale.set(.72, .86, 1); this.shield.position.y = .02;   // schmaler Schild und Kragen, damit der Kopf nicht klobig wirkt
+     this.collar.rotation.x = Math.PI / 2 - .25; this.collar.castShadow = true;
     G.add(this.shield, this.collar, this.face);
     this.cap = new THREE.Matrix4(); this.e = { yaw: 0, roll: 0, pit: 0 }; this.q = new THREE.Quaternion(); this.X = new THREE.Matrix4(); this.V = new THREE.Vector3();
   }
@@ -1274,8 +1275,8 @@ class FaceRig {
     G.updateMatrixWorld(true);
     // Schlangenkopf als Kapuze: Schnauze ragt über die Stirn und hebt sich beim Zubeißen
     const cy = side ? s.flip * 1.0 : 0, X = this.X;
-    this.cap.makeRotationY(-Math.PI / 2 + cy); this.cap.multiply(X.makeRotationZ(.1 + jaw * .12)); this.cap.scale(this.V.set(.80, .92, .86));
-    this.cap.setPosition(0, .80 + jaw * .07, side ? .12 : .02); this.cap.premultiply(G.matrixWorld);
+    this.cap.makeRotationY(-Math.PI / 2 + cy); this.cap.multiply(X.makeRotationZ(.1 + jaw * .12)); this.cap.scale(this.V.set(.70, .61, .76));
+    this.cap.setPosition(0, .78 + jaw * .07, side ? .12 : .02); this.cap.premultiply(G.matrixWorld);
     this.heads.add(this.cap, L.capCol, jaw * .32, { cap: true, t, ph: .7 });
   }
 }
@@ -1587,13 +1588,13 @@ function drawHero(canvas, t, fc, big) {
   const chp = (t * .55) % 1; s.jaw = chp < .22 ? Math.sin(chp / .22 * Math.PI) : 0;
   let ft = null;
   if (fc && fc.imgs.every(imgOk)) { if (fc === face) ft = faceTextures(); else { if (H3.ver !== fc.ver || !H3.tex) { H3.tex = faceSet(fc, H3.tex); H3.ver = fc.ver; } ft = H3.tex; } }
-  cam.aspect = vw / vh; const wide = Math.max(1, 1.12 / cam.aspect), D = (big ? 280 : 322) * wide;
-  cam.position.set(Math.sin(t * .4) * 22, 74, D); cam.lookAt(0, ft ? (big ? 68 : 66) : 48, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  cam.aspect = vw / vh; const wide = Math.max(1, 1.12 / cam.aspect), D = (big ? 238 : 272) * wide;
+  cam.position.set(Math.sin(t * .4) * 22, 74, D); cam.lookAt(0, ft ? (big ? 56 : 54) : 46, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const h0 = s.segs[0], pos = R3.hv.set(h0.x, h0.h + s.r, h0.y); H3.heads.begin();
   if (ft) {
     const cyc = t % 7, side = ft.type === 'pack' && ft.list.length >= 4 && cyc > 4.6 && cyc < 6.4; s.view = side ? 1 : 0; s.flip = (t / 7 | 0) % 2 ? 1 : -1;
     s.vt = clamp(Math.min(Math.abs(cyc - 4.6), Math.abs(cyc - 6.4)) * 6, .3, 1);
-    const u = 23; pos.y += u * .82; pos.z += 6;
+    const u = 15.6; pos.y += u * .82; pos.z += 6;
     H3.rig.place(ft, pos, cam.quaternion, u, s, Math.sin(t * .8) * .8, 0, Math.sin(t * .9) * .4, t, 1 / 60);
   } else {
     H3.rig.g.visible = false;
@@ -1685,7 +1686,7 @@ function render3D(list) {
     const ft = usesPack(s) || usesPhoto(s) ? faceTextures() : null;
     if (ft) {
       dressFace(s.skin);
-      const u = R * 1.18, up = R3.v.set(0, 1, 0).applyQuaternion(camera.quaternion), to = R3.s.set(0, 0, 1).applyQuaternion(camera.quaternion);
+      const u = R * .8, up = R3.v.set(0, 1, 0).applyQuaternion(camera.quaternion), to = R3.s.set(0, 0, 1).applyQuaternion(camera.quaternion);
       R3.hv.set(h0.x, hy, h0.y).addScaledVector(up, u * .32).addScaledVector(to, R * 2.05);
       R3.rig.place(ft, R3.hv, camera.quaternion, u, s, fx, fz, angDiff(s.tdir, s.dir), clock, dt);
       continue;
@@ -1833,7 +1834,7 @@ function drawLabel(s, isLeader) {
   const P = proj(h.x, h.y, R * .75);
   if (!P.ok || P.x < -80 || P.x > W + 80 || P.y < -80 || P.y > H + 120) return;
   const fs = Math.max(15, R * .62 * P.k);
-  let y = P.y - R * P.k * (R3 && (pack || usesPhoto(s)) ? 3.05 : pack ? 2.05 : R3 ? 1.75 : 1.12) - fs * .25;
+  let y = P.y - R * P.k * (R3 && (pack || usesPhoto(s)) ? 2.0 : pack ? 2.05 : R3 ? 1.75 : 1.12) - fs * .25;
   let col = '#ffffff';
   if (player && player.alive && s !== player) col = s.mass > player.mass + 1 ? '#ff4d5e' : s.mass < player.mass - 1 ? '#5dff9a' : '#ffffff';
   ctx.textAlign = 'center'; ctx.lineJoin = 'round';

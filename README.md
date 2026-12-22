@@ -31,6 +31,8 @@ Ein Schlangen-Spiel im Stil von Snake Clash fürs Handy. Ohne Werbung, ohne Trac
 | `boden.webp`, `boden-n.webp`, `rauschen.png` | Selbst erzeugte Texturen für Boden und Wasser |
 
 ## Aktueller Stand
+Version 3.1 vom 22.12.2026: Der Kopf mit Foto-Gesicht ist schlanker (kleiner Kobra-Schild, flachere Kapuze, schmaler Kragen).
+
 Version 3.0 vom 22.12.2026: komplett neue Grafik.
 - Dschungel-Insel bei Nacht: Blätterboden, Pflanzen, Leuchtpilze am Ufer, Glühwürmchen, bewegtes Wasser, echte Schatten.
 - Schlangen mit Schuppen, richtigem Kopf, Augen mit Lidschlag, Maul, Giftzähnen und Zunge. Leuchtspur unter jeder Schlange.
