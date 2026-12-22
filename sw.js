@@ -1,6 +1,6 @@
 // Offline-Cache: erst Netz (damit Updates sofort ankommen), sonst Cache.
-const CACHE = 'mampf-v6';
-const FILES = ['./', 'index.html', 'game.js', 'three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vernichtet.wav', 'musik.mp3'];
+const CACHE = 'mampf-v7';
+const FILES = ['./', 'index.html', 'game.js', 'three.min.js', 'manifest.webmanifest', 'logo.webp', 'boden.webp', 'boden-n.webp', 'rauschen.png', 'icon3-192.png', 'icon3-512.png', 'icon3-voll-192.png', 'icon3-voll-512.png', 'vernichtet.wav', 'musik.mp3'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
